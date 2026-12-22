@@ -9,7 +9,7 @@ const wa=t=>`https://wa.me/${COUNTRY}${PHONE}?text=`+encodeURIComponent(t);
 const ask=(p,s)=>wa(p.soon?`Hello Shreeji Roots, I’m interested in ${p.name}. Please let me know when it will be available.`:`Hello Shreeji Roots, I’m interested in ${p.name}${s?` (${s})`:''}. Please share the price, available quantity / pack sizes and delivery details.`);
 const WA=document.querySelector('svg.wa').outerHTML,SOON='<span class="soon">Coming Soon</span>',OUT='<span class="go-r" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8.500 7H17v8.500"/></svg></span>';
 const bloom=(i,alt='',cls='')=>`<span class="bloom ${cls}" data-g="${i}"><img class="real" src="img/${i}.webp" alt="${alt}" loading="lazy"></span>`;
-const btn=(p,cls='',s)=>`<a class="cta ${cls}" href="${esc(ask(p,s))}" target="_blank" rel="noopener" aria-label="Enquire about ${p.name} on WhatsApp">${WA}${p.soon?'Ask when it’s in':'Enquire'}</a>`;
+const btn=(p,cls='',s)=>`<a class="cta ${cls}" href="${esc(ask(p,s))}" target="_blank" rel="noopener" aria-label="Enquire about ${esc(p.name)} on WhatsApp">${WA}${p.soon?'Ask when it’s in':'Enquire'}</a>`;
 const sub=p=>p.kind||catOf(p).name;
 
 /* ---------- header ---------- */
@@ -18,7 +18,7 @@ const shut=v=>{panel.toggleAttribute('data-shut',v);menu.setAttribute('aria-expa
 menu.onclick=()=>shut(menu.getAttribute('aria-expanded')==='true');
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hasAttribute('data-shut')){shut(true);menu.focus()}});
 addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!menu.contains(e.target))shut(true)});
-const subs=CATS.map(c=>`<a class="sub-a" href="${url(c.slug)}">${c.name}</a>`).join('');
+const subs=CATS.map(c=>`<a class="sub-a" href="${url(c.slug)}">${esc(c.name)}</a>`).join('');
 $('dropc').innerHTML=`<a href="${url('products')}">All products</a>`+subs.replace(/class="sub-a" /g,'');
 panel.querySelector('[data-r=products]').insertAdjacentHTML('afterend',subs);
 $('fcat').insertAdjacentHTML('beforeend',`<a href="${url('products')}">All products</a>`+subs.replace(/class="sub-a" /g,''));
@@ -45,7 +45,7 @@ const words=h=>{h.setAttribute('aria-label',h.textContent);h.innerHTML=h.textCon
 const set=(root,s,t)=>{const e=root.querySelector(s);e.removeAttribute('aria-label');e.textContent=t};
 
 /* ---------- product card ---------- */
-const card=p=>`<li class="pcard" style="--c:${catOf(p).c}" data-in><a class="pic" href="${url('product-'+p.id)}" tabindex="-1" aria-hidden="true">${bloom(p.id)}${OUT}</a><h3><a href="${url('product-'+p.id)}">${p.name}</a></h3><div class="meta"><div>${sub(p)}</div>${p.sizes?`<div>${p.sizes.join(' and ')}</div>`:''}${p.soon?SOON:'<div>Ask for price</div>'}</div><div class="acts">${btn(p,'small').replace('Ask when it’s in','Enquire')}<a class="cta small line" href="${url('product-'+p.id)}" aria-label="View details of ${p.name}">View Details</a></div></li>`;
+const card=p=>`<li class="pcard" style="--c:${catOf(p).c}" data-in><a class="pic" href="${url('product-'+p.id)}" tabindex="-1" aria-hidden="true">${bloom(p.id)}${OUT}</a><h3><a href="${url('product-'+p.id)}">${esc(p.name)}</a></h3><div class="meta"><div>${esc(sub(p))}</div>${p.sizes?`<div>${p.sizes.join(' and ')}</div>`:''}${p.soon?SOON:'<div>Ask for price</div>'}</div><div class="acts">${btn(p,'small').replace('Ask when it’s in','Enquire')}<a class="cta small line" href="${url('product-'+p.id)}" aria-label="View details of ${esc(p.name)}">View Details</a></div></li>`;
 
 /* ---------- statements fill in word by word ---------- */
 const says=$$('.say').map(el=>{const tags=$$('.tag',el),t=el.firstChild,w=t.textContent.trim().split(' ');t.replaceWith(...w.flatMap(x=>{const i=document.createElement('i');i.textContent=x;return[i,' ']}));return{el,w:$$('i',el),tags,deep:el.closest('.deep')}});
@@ -58,12 +58,12 @@ const stages=$$('.stage').map(el=>{const s={el,n:+el.dataset.n,now:-1,tabs:$$('.
 /* ---------- featured products on a turning table ---------- */
 const curve=$('curve');let bend=()=>{},glide=()=>{};
 if(curve){
- const F=FEATURED.map(by);curve.innerHTML=F.map(p=>`<li data-in><a class="pan" style="--c:${catOf(p).c}" href="${url('product-'+p.id)}" aria-label="View ${p.name}" draggable="false">${bloom(p.id)}${OUT}</a></li>`).join('');
+ const F=FEATURED.map(by);curve.innerHTML=F.map(p=>`<li data-in><a class="pan" style="--c:${catOf(p).c}" href="${url('product-'+p.id)}" aria-label="View ${esc(p.name)}" draggable="false">${bloom(p.id)}${OUT}</a></li>`).join('');
  const L=[...curve.children],A=L.map(l=>l.firstChild),capt=$('cap');let now=-1,s=1;
  const meas=()=>{s=L[1].offsetLeft-L[0].offsetLeft||1};
  bend=()=>{const W=curve.clientWidth;if(!W)return;meas();const pos=curve.scrollLeft/s,n=F.length,ch=A[0].offsetHeight,Rx=Math.min(W*.37,s*1.72),Ry=ch*.60;
   A.forEach((a,i)=>{if(calm)return;const g=(i-pos)*2*Math.PI/n,z=(Math.cos(g)+1)/2,k=.40+.60*z**1.1;a.style.transform=`translate3d(${(-(i-pos)*s+Math.sin(g)*Rx).toFixed(1)}px,${(-(1-z)*Ry).toFixed(1)}px,0) scale(${k.toFixed(3)})`;a.style.setProperty('--fog',((1-z)*.62).toFixed(2));L[i].style.zIndex=Math.round(z*100)});
-  const i=cl(Math.round(pos),0,F.length-1);if(i!==now){if(now>=0)again(A[i].querySelector('.bloom'));now=i;const p=F[i];capt.innerHTML=`<div class="swap"><p>${sub(p)}${p.sizes?`, ${p.sizes.join(' and ')}`:''}</p><h3>${p.name}</h3></div><div class="prog"><span>${i+1}</span><i style="--p:${(i+1)/F.length}"></i><span>${F.length}</span></div><div class="acts">${btn(p,'small')}<a class="cta small line" href="${url('product-'+p.id)}" aria-label="View details of ${p.name}">View Details</a></div>`;$('prev').disabled=!i;$('next').disabled=i===F.length-1}};
+  const i=cl(Math.round(pos),0,F.length-1);if(i!==now){if(now>=0)again(A[i].querySelector('.bloom'));now=i;const p=F[i];capt.innerHTML=`<div class="swap"><p>${esc(sub(p))}${p.sizes?`, ${p.sizes.join(' and ')}`:''}</p><h3>${esc(p.name)}</h3></div><div class="prog"><span>${i+1}</span><i style="--p:${(i+1)/F.length}"></i><span>${F.length}</span></div><div class="acts">${btn(p,'small')}<a class="cta small line" href="${url('product-'+p.id)}" aria-label="View details of ${esc(p.name)}">View Details</a></div>`;$('prev').disabled=!i;$('next').disabled=i===F.length-1}};
  const to=i=>curve.scrollTo({left:cl(i,0,F.length-1)*s,behavior:calm?'auto':'smooth'});
  curve.addEventListener('scroll',()=>requestAnimationFrame(bend),{passive:true});$('prev').onclick=()=>to(now-1);$('next').onclick=()=>to(now+1);
  curve.addEventListener('keydown',e=>{if(/Arrow(Left|Right)/.test(e.key)){e.preventDefault();to(now+(e.key==='ArrowLeft'?-1:1))}});
@@ -79,7 +79,7 @@ if(curve){
 
 /* ---------- expanding panels ---------- */
 const acc=$('acc');
-if(acc){acc.innerHTML=CATS.map((c,i)=>`<article class="cat${i?'':' open'}" style="--c:${c.c}"><button type="button" aria-expanded="${!i}" aria-label="${c.name}"></button><span class="side" aria-hidden="true">${c.name}</span>${bloom(c.pic)}<div class="in"><h3>${c.name}</h3><ul>${of(c.id).map(p=>`<li><a class="chip" href="${url('product-'+p.id)}">${p.name}${p.soon?SOON:''}</a></li>`).join('')}</ul><div class="ctas all"><a class="cta" href="${url(c.slug)}">View ${c.name}</a></div></div></article>`).join('');
+if(acc){acc.innerHTML=CATS.map((c,i)=>`<article class="cat${i?'':' open'}" style="--c:${c.c}"><button type="button" aria-expanded="${!i}" aria-label="${esc(c.name)}"></button><span class="side" aria-hidden="true">${esc(c.name)}</span>${bloom(c.pic)}<div class="in"><h3>${esc(c.name)}</h3><ul>${of(c.id).map(p=>`<li><a class="chip" href="${url('product-'+p.id)}">${esc(p.name)}${p.soon?SOON:''}</a></li>`).join('')}</ul><div class="ctas all"><a class="cta" href="${url(c.slug)}">View ${esc(c.name)}</a></div></div></article>`).join('');
  const cs=[...acc.children],openC=el=>{const was=cs.find(c=>c.matches('.open'));cs.forEach(c=>{const o=c===el;c.classList.toggle('open',o);if(o&&was!==c)grow(c.querySelector('.bloom'));c.firstChild.setAttribute('aria-expanded',o)})};
  cs.forEach(c=>{c.firstChild.onclick=()=>openC(c);let h;c.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&innerWidth>820)h=setTimeout(openC,130,c)});c.addEventListener('pointerleave',()=>clearTimeout(h))});
  new ResizeObserver(()=>acc.style.setProperty('--open',innerWidth>820?(acc.clientWidth-36)*5.4/8.4+'px':'auto')).observe(acc)}
@@ -95,8 +95,8 @@ $$('form.form').forEach(f=>{const body=f.innerHTML,msg={name:'Enter your name so
   const text=`${f.dataset.say}\n`+$$('input,select,textarea',f).filter(i=>i.value.trim()).map(i=>`${L[i.name]}: ${i.value.trim()}`).join('\n');
   const link=wa(text),keep=$$('input,select,textarea',f).map(i=>[i.id,i.value]);
   f.innerHTML=`<div class="done" tabindex="-1"><svg class="ok" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="26" opacity=".25"/><path d="M18 30l8 8 15-17"/></svg><h3>Your enquiry is ready</h3><p>Open WhatsApp and press send. It goes straight to Shreeji Roots.</p><blockquote>${esc(text)}</blockquote><a class="cta" href="${esc(link)}" target="_blank" rel="noopener">${WA}Send on WhatsApp</a><button type="button" class="textlink" style="margin:0;justify-self:start">Change my details</button></div>`;
-  f.querySelector('.done').focus({preventScroll:true});{const b=f.getBoundingClientRect();if(b.top<80||b.bottom>innerHeight)f.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})};f.querySelector('button').onclick=()=>{f.innerHTML=body;keep.forEach(([i,v])=>$(i).value=v)}})});
-$$('select[name=product]').forEach(s=>s.insertAdjacentHTML('beforeend',P.map(p=>`<option>${p.name}</option>`).join('')));
+  f.querySelector('.done').focus({preventScroll:true});{const b=f.getBoundingClientRect();if(b.top<80||b.bottom>innerHeight)f.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})};f.querySelector('button').onclick=()=>{f.innerHTML=body;keep.forEach(([i,v])=>{const e=i&&$(i);if(e)e.value=v})}})});
+$$('select[name=product]').forEach(s=>s.insertAdjacentHTML('beforeend',P.map(p=>`<option>${esc(p.name)}</option>`).join('')));
 
 $$('[data-cards]').forEach(u=>u.innerHTML=u.dataset.cards.split(',').map(i=>card(by(i))).join(''));
 
@@ -109,24 +109,24 @@ const listing=(root,base)=>{ // Products page and the four category pages share 
   out.innerHTML=r.length?`<ul class="pgrid">${r.map(card).join('')}${base==='worm'?`<li class="xl"><a href="${url('consultancy')}"><h3>Planning a complete vermicomposting unit?</h3><span class="textlink">See our consultancy</span>${bloom('unit','','wide')}</a></li>`:''}</ul>`:`<div class="none"><b>No product matches “${esc(q.value.trim())}”</b>Check the spelling, try another category, or ask us if we can get it.<div class="ctas" style="margin-top:8px"><a class="cta" target="_blank" rel="noopener" href="${esc(wa(`Hello Shreeji Roots, do you have ${q.value.trim()}?`))}">${WA}Ask on WhatsApp</a><button type="button" class="cta line clr" style="margin-top:18px">Clear search</button></div></div>`;
   const c=out.querySelector('.clr');if(c)c.onclick=()=>{q.value='';if(!base)cur='';draw();q.focus()};watch(out)};
  q.oninput=draw;soon.onchange=draw;const fb=root.querySelector('.fbtn'),fold=root.querySelector('.fold');fb.onclick=()=>{const o=fold.classList.toggle('show');fb.setAttribute('aria-expanded',o)};
- if(chips){chips.innerHTML=[{id:'',name:'All'},...CATS].map(c=>`<button type="button" data-f="${c.id}">${c.name}</button>`).join('');chips.onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.f;draw()}}}
+ if(chips){chips.innerHTML=[{id:'',name:'All'},...CATS].map(c=>`<button type="button" data-f="${c.id}">${esc(c.name)}</button>`).join('');chips.onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.f;draw()}}}
  draw()};
 const PAGES={
  home(r){openScene(r,{home:true,deep:true,leaves:true,items:[['home',0,0,0,0,4.2]]})},
  products(r){openSet(r,'products');if(!r._x){r._x=1;listing(r,'')}},
  category(r,c){r.querySelector('.intro').style.setProperty('--bg',c.c);r.querySelector('.intro').dataset.bar=c.c;set(r,'h1',c.name);set(r,'.lead',c.intro);r.querySelector('.crumbs b').textContent=c.name;openSet(r,c.id,{disc:'rgba(255,250,242,.55)'});
   r.querySelector('input[type=search]').value='';r.querySelector('.hide').checked=false;r.querySelector('.chk').hidden=!of(c.id).some(p=>p.soon);r.querySelector('.fbtn').hidden=r.querySelector('.chk').hidden;r.querySelector('.tool').hidden=of(c.id).length<2;r.querySelector('label.lbl').textContent='Search in '+c.name;listing(r,c.id);
-  r.querySelector('.nexts').innerHTML=CATS.filter(x=>x!==c).slice(0,2).map(x=>`<a href="${url(x.slug)}" style="--c:${x.c}" data-in><h3>${x.name}</h3>${bloom(x.pic)}</a>`).join('')},
+  r.querySelector('.nexts').innerHTML=CATS.filter(x=>x!==c).slice(0,2).map(x=>`<a href="${url(x.slug)}" style="--c:${x.c}" data-in><h3>${esc(x.name)}</h3>${bloom(x.pic)}</a>`).join('')},
  product(r,p){const c=catOf(p),L=P,i=L.indexOf(p),a=L[(i+L.length-1)%L.length],b=L[(i+1)%L.length],rel=of(p.cat).filter(x=>x!==p),pick=[...rel.slice(rel.findIndex(x=>P.indexOf(x)>i)),...rel].filter((x,k,s)=>s.indexOf(x)===k).slice(0,4);
-  r.innerHTML=`<div class="track"><section class="item hold" data-bar="#f5ede1" style="--c:${c.c}" aria-label="${p.name}"><canvas aria-hidden="true"></canvas><div class="art" role="img" aria-label="Illustration of ${p.name}"></div><div class="info lift"><nav class="crumbs" aria-label="Breadcrumb"><a href="${url('products')}">Products</a><span aria-hidden="true">/</span><a href="${url(c.slug)}">${c.name}</a></nav><h1>${p.name}</h1>${p.soon?SOON:''}
-   <p>${p.text||(p.kind?`${p.kind} from Shreeji Roots.`:`Part of our ${c.name} range.`)} ${p.soon?'It isn’t in stock yet. Message us and ask when it’s expected.':'Message us for price, available quantity, pack sizes and delivery.'}</p>
-   ${p.sizes?`<fieldset><legend>Pack size</legend>${p.sizes.map((s,k)=>`<label class="opt"><input type="radio" name="size" value="${s}"${k?'':' checked'}><span>${s}</span></label>`).join('')}</fieldset>`:''}
-   <div class="ctas">${btn(p,'ask',p.sizes?.[0])}<a class="cta line" href="tel:${PHONE}">Call 99789 97517</a></div>
-   <dl class="facts"><div><dt>Category</dt><dd>${c.name}</dd></div><div><dt>Pack size</dt><dd>${p.sizes?p.sizes.join(' or '):'Ask us'}</dd></div><div><dt>Price</dt><dd>Ask for price</dd></div><div><dt>Availability</dt><dd>${p.soon?'Coming Soon':'Contact to confirm'}</dd></div></dl>
+  r.innerHTML=`<div class="track"><section class="item hold" data-bar="#f5ede1" style="--c:${c.c}" aria-label="${esc(p.name)}"><canvas aria-hidden="true"></canvas><div class="art" role="img" aria-label="Illustration of ${esc(p.name)}"></div><div class="info lift"><nav class="crumbs" aria-label="Breadcrumb"><a href="${url('products')}">Products</a><span aria-hidden="true">/</span><a href="${url(c.slug)}">${esc(c.name)}</a></nav><h1>${esc(p.name)}</h1>${p.soon?SOON:''}
+   <p>${p.text?esc(p.text):p.kind?`${esc(p.kind)} from Shreeji Roots.`:`Part of our ${esc(c.name)} range.`} ${p.soon?'It isn’t in stock yet. Message us and ask when it’s expected.':'Message us for price, available quantity, pack sizes and delivery.'}</p>
+   ${p.sizes?`<fieldset><legend>Pack size</legend>${p.sizes.map((s,k)=>`<label class="opt"><input type="radio" name="size" value="${esc(s)}"${k?'':' checked'}><span>${esc(s)}</span></label>`).join('')}</fieldset>`:''}
+   <div class="ctas">${btn(p,'ask',p.sizes?.[0])}<a class="cta line" href="tel:+${COUNTRY}${PHONE}">Call 77780 88115</a></div>
+   <dl class="facts"><div><dt>Category</dt><dd>${esc(c.name)}</dd></div><div><dt>Pack size</dt><dd>${p.sizes?p.sizes.join(' or '):'Ask us'}</dd></div><div><dt>Price</dt><dd>Ask for price</dd></div><div><dt>Availability</dt><dd>${p.soon?'Coming Soon':'Contact to confirm'}</dd></div></dl>
    ${p.cat==='worm'?`<a class="textlink" href="${url('consultancy')}">Setting up a unit? See our vermicomposting consultancy</a>`:''}</div></section></div>
-   <section class="s more" data-bar="#ece1cf">${pick.length?`<div class="head"><h2>More in ${c.name}</h2><a class="textlink" href="${url(c.slug)}">See all ${of(c.id).length}</a></div><ul class="pgrid" style="margin:0">${pick.map(card).join('')}</ul>`:`<div class="head"><h2>For your worm beds</h2></div><ul class="pgrid" style="margin:0">${['vermicompost','vermiwash','tools','growbags'].map(x=>card(by(x))).join('')}</ul>`}
-   <div class="pn"><a href="${url('product-'+a.id)}"><small>Previous</small>${a.name}</a><a href="${url('product-'+b.id)}" style="text-align:right"><small>Next</small>${b.name}</a></div></section>
-   <div class="stick">${btn(p,'ask',p.sizes?.[0])}<a class="cta line" href="tel:${PHONE}">Call</a></div>`;
+   <section class="s more" data-bar="#ece1cf">${pick.length?`<div class="head"><h2>More in ${esc(c.name)}</h2><a class="textlink" href="${url(c.slug)}">See all ${of(c.id).length}</a></div><ul class="pgrid" style="margin:0">${pick.map(card).join('')}</ul>`:`<div class="head"><h2>For your worm beds</h2></div><ul class="pgrid" style="margin:0">${['vermicompost','vermiwash','tools','growbags'].map(x=>card(by(x))).join('')}</ul>`}
+   <div class="pn"><a href="${url('product-'+a.id)}"><small>Previous</small>${esc(a.name)}</a><a href="${url('product-'+b.id)}" style="text-align:right"><small>Next</small>${esc(b.name)}</a></div></section>
+   <div class="stick">${btn(p,'ask',p.sizes?.[0])}<a class="cta line" href="tel:+${COUNTRY}${PHONE}">Call</a></div>`;
   openScene(r,{items:[[p.id,0,0,0,0,2.2]],fit:.86,tall:.66,y:.54,disc:'rgba(255,250,242,.5)'});
   const sb=r.querySelector('.stick');sb.classList.add('off');new IntersectionObserver(([e])=>sb.classList.toggle('off',e.isIntersecting||e.boundingClientRect.top>0)).observe(r.querySelector('.info .ctas'));
   r.onchange=e=>{if(e.target.name==='size')$$('.ask',r).forEach(x=>x.href=ask(p,e.target.value))}},
@@ -137,9 +137,9 @@ const PAGES={
 const TITLES={home:'Shreeji Roots',products:'All products | Shreeji Roots',consultancy:'Vermicomposting Consultancy | Shreeji Roots',about:'About Us | Shreeji Roots',contact:'Contact | Shreeji Roots'};
 let focusSearch=false,route='',cur=null;const spots={};
 const toShop=(root,type)=>{const s=[...root.querySelectorAll('.tool,.out')].find(x=>x.offsetHeight),y=s.getBoundingClientRect().top+scrollY-110;scrollTo({top:y,behavior:type||calm?'instant':'smooth'});if(type)setTimeout(()=>root.querySelector('input[type=search]').focus({preventScroll:true}),80)};
-const read=()=>{if(MANY){const d=document.documentElement.dataset.route;return d==='product'?'product-'+(new URLSearchParams(location.search).get('item')||P[0].id):d}return decodeURIComponent(location.hash.slice(1))||'home'};
+const read=()=>{if(MANY){const d=document.documentElement.dataset.route;if(d==='product'){const id=new URLSearchParams(location.search).get('item');if(!by(id)){location.replace('products.html');return 'products'}return 'product-'+id}return d}return decodeURIComponent(location.hash.slice(1))||'home'};
 const show=(r,top)=>{let v=r,arg,c=CATS.find(x=>x.slug===r),p=r.startsWith('product-')&&by(r.slice(8));if(c){v='category';arg=c}else if(p){v='product';arg=p}else if(!PAGES[r]||r==='category'||r==='product'){r=v='home'}
- live.sk?.kill();live.sk=null;route=r;const root=cur=document.querySelector(`[data-view="${v}"]`);$$('[data-view]').forEach(x=>x.hidden=x!==root);document.body.classList.toggle('has-stick',v==='product');
+ live.sk?.kill();live.sk=null;route=r;const root=document.querySelector(`[data-view="${v}"]`);if(!root)return;cur=root;$$('[data-view]').forEach(x=>x.hidden=x!==root);document.body.classList.toggle('has-stick',v==='product');
  PAGES[v](root,arg);$$('.intro h1',root).forEach(words);watch(root);
  document.title=arg?`${arg.name} | Shreeji Roots`:TITLES[v];
  const nav=c||p?'products':r;$$('[data-r]').forEach(a=>a.dataset.r===nav?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
