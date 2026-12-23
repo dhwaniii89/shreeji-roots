@@ -6,10 +6,13 @@ const P=PRODUCTS,by=i=>P.find(p=>p.id===i),cat=i=>CATS.find(c=>c.id===i),catOf=p
 const MANY=document.documentElement.dataset.build==='files'; // separate .html files, or one hosted page with a link per page
 const url=r=>MANY?(r==='home'?'index.html':r.startsWith('product-')?'product.html?item='+r.slice(8):r+'.html'):'#'+r;
 const wa=t=>`https://wa.me/${COUNTRY}${PHONE}?text=`+encodeURIComponent(t);
-const ask=(p,s)=>wa(p.soon?`Hello Shreeji Roots, I’m interested in ${p.name}. Please let me know when it will be available.`:`Hello Shreeji Roots, I’m interested in ${p.name}${s?` (${s})`:''}. Please share the price, available quantity / pack sizes and delivery details.`);
+const BASE=(()=>{let b=window.SITE_URL||'';if(!b)try{const u=new URL(location.href);if(/^https?:$/.test(u.protocol)&&!/claude/.test(u.hostname))b=u.origin+u.pathname.replace(/[^/]*$/,'')}catch(e){}return b&&!b.endsWith('/')?b+'/':b})();
+/* the photo and page of a product, as links WhatsApp shows in the chat */
+const refs=p=>BASE?`\n\nProduct photo: ${BASE}img/share/${p.id}.jpg\nProduct page: ${BASE}${MANY?'product.html?item='+p.id:'#product-'+p.id}`:'';
+const ask=(p,s)=>wa(p.soon?`Hello Shreeji Roots, I’m interested in ${p.name}. Please let me know when it will be available.`+refs(p):`Hello Shreeji Roots, I’m interested in ${p.name}${s?` (${s})`:''}. Please share the price, available quantity / pack sizes and delivery details.`+refs(p));
 const WA=document.querySelector('svg.wa').outerHTML,SOON='<span class="soon">Coming Soon</span>',OUT='<span class="go-r" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8.500 7H17v8.500"/></svg></span>';
 const bloom=(i,alt='',cls='')=>`<span class="bloom ${cls}" data-g="${i}"><img class="real" src="img/${i}.webp" alt="${alt}" loading="lazy"></span>`;
-const btn=(p,cls='',s)=>`<a class="cta ${cls}" href="${esc(ask(p,s))}" target="_blank" rel="noopener" aria-label="Enquire about ${esc(p.name)} on WhatsApp">${WA}${p.soon?'Ask when it’s in':'Enquire'}</a>`;
+const btn=(p,cls='',s)=>`<a class="cta ${cls}" data-p="${p.id}" href="${esc(ask(p,s))}" target="_blank" rel="noopener" aria-label="Enquire about ${esc(p.name)} on WhatsApp">${WA}${p.soon?'Ask when it’s in':'Enquire'}</a>`;
 const sub=p=>p.kind||catOf(p).name;
 
 /* ---------- header ---------- */
@@ -58,23 +61,28 @@ const stages=$$('.stage').map(el=>{const s={el,n:+el.dataset.n,now:-1,tabs:$$('.
 /* ---------- featured products on a turning table ---------- */
 const curve=$('curve');let bend=()=>{},glide=()=>{};
 if(curve){
- const F=FEATURED.map(by);curve.innerHTML=F.map(p=>`<li data-in><a class="pan" style="--c:${catOf(p).c}" href="${url('product-'+p.id)}" aria-label="View ${esc(p.name)}" draggable="false">${bloom(p.id)}${OUT}</a></li>`).join('');
- const L=[...curve.children],A=L.map(l=>l.firstChild),capt=$('cap');let now=-1,s=1;
- const meas=()=>{s=L[1].offsetLeft-L[0].offsetLeft||1};
- bend=()=>{const W=curve.clientWidth;if(!W)return;meas();const pos=curve.scrollLeft/s,n=F.length,ch=A[0].offsetHeight,Rx=Math.min(W*.37,s*1.72),Ry=ch*.60;
-  A.forEach((a,i)=>{if(calm)return;const g=(i-pos)*2*Math.PI/n,z=(Math.cos(g)+1)/2,k=.40+.60*z**1.1;a.style.transform=`translate3d(${(-(i-pos)*s+Math.sin(g)*Rx).toFixed(1)}px,${(-(1-z)*Ry).toFixed(1)}px,0) scale(${k.toFixed(3)})`;a.style.setProperty('--fog',((1-z)*.62).toFixed(2));L[i].style.zIndex=Math.round(z*100)});
-  const i=cl(Math.round(pos),0,F.length-1);if(i!==now){if(now>=0)again(A[i].querySelector('.bloom'));now=i;const p=F[i];capt.innerHTML=`<div class="swap"><p>${esc(sub(p))}${p.sizes?`, ${p.sizes.join(' and ')}`:''}</p><h3>${esc(p.name)}</h3></div><div class="prog"><span>${i+1}</span><i style="--p:${(i+1)/F.length}"></i><span>${F.length}</span></div><div class="acts">${btn(p,'small')}<a class="cta small line" href="${url('product-'+p.id)}" aria-label="View details of ${esc(p.name)}">View Details</a></div>`;$('prev').disabled=!i;$('next').disabled=i===F.length-1}};
- const to=i=>curve.scrollTo({left:cl(i,0,F.length-1)*s,behavior:calm?'auto':'smooth'});
- curve.addEventListener('scroll',()=>requestAnimationFrame(bend),{passive:true});$('prev').onclick=()=>to(now-1);$('next').onclick=()=>to(now+1);
- curve.addEventListener('keydown',e=>{if(/Arrow(Left|Right)/.test(e.key)){e.preventDefault();to(now+(e.key==='ArrowLeft'?-1:1))}});
- // drag with a mouse
- let dn=null,moved=0;curve.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button){dn={x:e.clientX,l:curve.scrollLeft};moved=0}});
- addEventListener('pointermove',e=>{if(!dn)return;const d=e.clientX-dn.x;moved=Math.max(moved,Math.abs(d));if(moved>5){curve.classList.add('drag');curve.scrollLeft=dn.l-d*1.15}});
- addEventListener('pointerup',e=>{if(!dn)return;const v=dn;dn=null;if(moved>5){const i=Math.round((curve.scrollLeft-(e.clientX-v.x)*.25)/s);to(i);setTimeout(()=>curve.classList.remove('drag'),420)}});
- curve.addEventListener('click',e=>{if(moved>5){e.preventDefault();e.stopPropagation();moved=0;return}const i=A.indexOf(e.target.closest('.pan'));if(i>=0&&i!==now&&!calm&&e.detail){e.preventDefault();e.stopPropagation();to(i)}},true);curve.addEventListener('dragstart',e=>e.preventDefault());
- // the table makes a short turn when it comes into view
- let did=false;glide=()=>{if(did)return;const b=curve.getBoundingClientRect();if(b.height&&b.top<innerHeight*.72){did=true;const end=3;if(calm){curve.scrollLeft=end*s;return}meas();curve.classList.add('drag');const t0=performance.now(),from=curve.scrollLeft;const f=t=>{if(dn||now<0)return curve.classList.remove('drag');const k=cl((t-t0)/2200),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;curve.scrollLeft=from+(end*s-from)*e;k<1?requestAnimationFrame(f):curve.classList.remove('drag')};requestAnimationFrame(f)}};
- new ResizeObserver(()=>{const i=Math.max(0,now);meas();if(did)curve.scrollLeft=i*s;bend()}).observe(curve);
+ const F=FEATURED.map(by),n=F.length;curve.innerHTML=F.map(p=>`<li data-in><a class="pan" style="--c:${catOf(p).c}" href="${url('product-'+p.id)}" aria-label="View ${esc(p.name)}" draggable="false">${bloom(p.id)}${OUT}</a></li>`).join('');
+ const L=[...curve.children],A=L.map(l=>l.firstChild),capt=$('cap'),SPEED=.17;let now=-1,s=1,cw=0,ch=0,pos=0,vel=0,goal=null,dn=null,moved=0,hover=false,seen=false,raf=0,last=0;
+ const meas=()=>{s=L[1].offsetLeft-L[0].offsetLeft||1;cw=curve.clientWidth;ch=A[0].offsetHeight},wrap=d=>((d%n)+n*1.5)%n-n/2;
+ /* one endless ring: every card sits at its angle on the circle, so the loop never has a start or an end */
+ bend=()=>{if(!cw)return;const Rx=Math.min(cw*.37,s*1.72),Ry=ch*.60;
+  A.forEach((a,i)=>{const g=wrap(i-pos)*2*Math.PI/n,z=(Math.cos(g)+1)/2,k=.40+.60*z**1.1;a.style.transform=`translate3d(${(-i*s+Math.sin(g)*Rx).toFixed(1)}px,${(-(1-z)*Ry).toFixed(1)}px,0) scale(${k.toFixed(3)})`;a.style.setProperty('--fog',((1-z)*.62).toFixed(2));L[i].style.zIndex=Math.round(z*100)});
+  const i=((Math.round(pos)%n)+n)%n;if(i!==now){now=i;const p=F[i];capt.innerHTML=`<div class="swap"><p>${esc(sub(p))}${p.sizes?`, ${esc(p.sizes.join(' and '))}`:''}</p><h3>${esc(p.name)}</h3></div><div class="prog"><i style="--p:${(i+1)/n}"></i></div><div class="acts">${btn(p,'small')}<a class="cta small line" href="${url('product-'+p.id)}" aria-label="View details of ${esc(p.name)}">View Details</a></div>`}};
+ const step=t=>{raf=0;const dt=Math.min(.05,(t-(last||t))/1000);last=t;
+  if(!dn){if(goal!=null){pos+=(goal-pos)*(calm?1:1-Math.exp(-dt*6));if(Math.abs(goal-pos)<.002){pos=goal;goal=null}}else{pos+=((calm?0:SPEED*(hover?.3:1))+vel)*dt;vel*=Math.exp(-dt*3)}}
+  bend();if(seen&&!document.hidden)raf=requestAnimationFrame(step);else last=0};
+ const run=()=>{if(!raf&&seen)raf=requestAnimationFrame(step)};
+ new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()}).observe(curve);document.addEventListener('visibilitychange',run);
+ const to=d=>{goal=Math.round(goal??pos)+d;vel=0;run()};
+ $('prev').onclick=()=>to(-1);$('next').onclick=()=>to(1);$('prev').disabled=$('next').disabled=false;
+ curve.addEventListener('keydown',e=>{if(/Arrow(Left|Right)/.test(e.key)){e.preventDefault();to(e.key==='ArrowLeft'?-1:1)}});
+ curve.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});curve.addEventListener('pointerleave',()=>hover=false);curve.addEventListener('focusin',()=>hover=true);curve.addEventListener('focusout',()=>hover=false);
+ // drag or swipe the ring
+ curve.addEventListener('pointerdown',e=>{if(e.button)return;dn={x:e.clientX,p:pos,lx:e.clientX,lt:e.timeStamp};moved=0;goal=null;vel=0});
+ addEventListener('pointermove',e=>{if(!dn)return;const d=e.clientX-dn.x;moved=Math.max(moved,Math.abs(d));if(moved>5){curve.classList.add('drag');pos=dn.p-d/s;const dt=Math.max(8,e.timeStamp-dn.lt)/1000;vel=cl(-(e.clientX-dn.lx)/s/dt,-4,4);dn.lx=e.clientX;dn.lt=e.timeStamp;run()}},{passive:true});
+ const up=()=>{if(!dn)return;dn=null;vel*=.6;setTimeout(()=>curve.classList.remove('drag'),300)};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ curve.addEventListener('click',e=>{if(moved>5){e.preventDefault();e.stopPropagation();moved=0;return}const i=A.indexOf(e.target.closest('.pan'));if(i>=0&&i!==now&&e.detail){e.preventDefault();e.stopPropagation();goal=pos+wrap(i-pos);goal=Math.round(goal);vel=0;run()}},true);curve.addEventListener('dragstart',e=>e.preventDefault());
+ new ResizeObserver(()=>{meas();bend()}).observe(curve);meas();bend();
 }
 
 /* ---------- expanding panels ---------- */
@@ -92,7 +100,7 @@ $$('form.form').forEach(f=>{const body=f.innerHTML,msg={name:'Enter your name so
  f.addEventListener('focusout',e=>{if(e.target.required&&e.target.value)mark(e.target)});f.addEventListener('input',e=>{if(e.target.getAttribute('aria-invalid')==='true')mark(e.target)});
  f.addEventListener('submit',e=>{e.preventDefault();const bads=$$('[required]',f).filter(mark);if(bads.length){bads[0].focus();return}
   const L={name:'Name',phone:'Phone',location:'Location',size:'Project size',product:'Interested in',message:'Message'};
-  const text=`${f.dataset.say}\n`+$$('input,select,textarea',f).filter(i=>i.value.trim()).map(i=>`${L[i.name]}: ${i.value.trim()}`).join('\n');
+  let text=`${f.dataset.say}\n`+$$('input,select,textarea',f).filter(i=>i.value.trim()).map(i=>`${L[i.name]}: ${i.value.trim()}`).join('\n');{const q=P.find(p=>p.name===f.querySelector('select[name=product]')?.value);if(q)text+=refs(q)}
   const link=wa(text),keep=$$('input,select,textarea',f).map(i=>[i.id,i.value]);
   f.innerHTML=`<div class="done" tabindex="-1"><svg class="ok" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="26" opacity=".25"/><path d="M18 30l8 8 15-17"/></svg><h3>Your enquiry is ready</h3><p>Open WhatsApp and press send. It goes straight to Shreeji Roots.</p><blockquote>${esc(text)}</blockquote><a class="cta" href="${esc(link)}" target="_blank" rel="noopener">${WA}Send on WhatsApp</a><button type="button" class="textlink" style="margin:0;justify-self:start">Change my details</button></div>`;
   f.querySelector('.done').focus({preventScroll:true});{const b=f.getBoundingClientRect();if(b.top<80||b.bottom>innerHeight)f.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})};f.querySelector('button').onclick=()=>{f.innerHTML=body;keep.forEach(([i,v])=>{const e=i&&$(i);if(e)e.value=v})}})});
@@ -161,10 +169,22 @@ const paint=()=>{tick=0;lastY=scrollY;const H=innerHeight,nogl=calm,home=route==
  for(const t of talk){const b=t.getBoundingClientRect();if(b.height)t.style.setProperty('--par',calm?0:((b.top+b.height/2-H/2)/H).toFixed(3))}
  {const b=foot.getBoundingClientRect();word.style.setProperty('--up',calm?1:cl((H-b.top)/b.height))}
  let d=(home&&!nogl||under)&&top>.84||under&&hold.matches('.dark'),solid=(home||under)&&!calm&&top>.2,col=solid?(top>.84?'#170e08':hold?.matches('.dark')?'#24401f':'#f5ede1'):'';
- for(const t of $$('[data-bar]')){if(under&&t===hold)continue;const b=t.getBoundingClientRect();if(b.height&&b.top<40&&b.bottom>40){d=t.dataset.tone==='dark';solid=!(t===hold&&b.top>-30);col=t.dataset.bar}}
+ for(const t of (cur._bars??=$$('[data-bar]',cur).concat($$('footer[data-bar]')))){if(under&&t===hold)continue;const b=t.getBoundingClientRect();if(b.height&&b.top<40&&b.bottom>40){d=t.dataset.tone==='dark';solid=!(t===hold&&b.top>-30);col=t.dataset.bar}}
  {const q=cur.querySelector('.track .deep'),b=q?.getBoundingClientRect();if(b&&b.bottom<H-6&&b.bottom>40){d=true;solid=true;col='#170e08'}}
  for(const g of $$('.edge',cur)){const b=g.getBoundingClientRect();if(b.top<40&&b.top+b.width*.052>40){d=true;solid=true;col='#170e08'}g.style.setProperty('--fall',cl(1-b.top/H))}
- bar.classList.toggle('dark',d);bar.classList.toggle('solid',solid);if(col)bar.style.setProperty('--bar',col);if(home)bend()};
+ bar.classList.toggle('dark',d);bar.classList.toggle('solid',solid);if(col)bar.style.setProperty('--bar',col);};
 const ask4=()=>{tick||=requestAnimationFrame(paint)};addEventListener('scroll',ask4,{passive:true});addEventListener('resize',ask4);
+/* ---------- WhatsApp enquiry with the product photo ----------
+   A wa.me link can carry text only, so on phones that can share files the photo goes through the
+   phone's share menu (pick WhatsApp, then the Shreeji Roots chat). Elsewhere the message carries a link to the photo. */
+{const canFiles=(()=>{try{return !!(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/jpeg'})],'t.jpg',{type:'image/jpeg'})]}))}catch(e){return false}})();
+ if(canFiles){const dlg=document.createElement('dialog');dlg.className='wsh';dlg.setAttribute('aria-labelledby','wsh-t');document.body.append(dlg);let file=null,text='',href='';
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  document.addEventListener('click',e=>{const a=e.target.closest?.('a[data-p]');if(!a||e.defaultPrevented)return;const p=by(a.dataset.p);if(!p)return;e.preventDefault();
+   href=a.href;text=new URL(href).searchParams.get('text').replace(/\n*Product photo: \S+/,'')+`\n\nShreeji Roots WhatsApp: +${COUNTRY} ${PHONE.replace(/(\d{5})(\d{5})/,'$1 $2')}`;file=null;
+   const src=`img/share/${p.id}.jpg`;fetch(src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{file=new File([b],`${p.id}.jpg`,{type:'image/jpeg'})}).catch(()=>{});
+   dlg.innerHTML=`<form method="dialog" class="wsh-in"><img src="${src}" alt="${esc(p.name)}"><h3 id="wsh-t">Enquire about ${esc(p.name)}</h3><p>Send the photo with your message: tap the button, choose <b>WhatsApp</b>, then the <b>Shreeji Roots</b> chat (+${COUNTRY} ${PHONE.replace(/(\d{5})(\d{5})/,'$1 $2')}).</p><button type="button" class="cta" data-go>${WA}Send photo on WhatsApp</button><a class="cta line" href="${esc(href)}" target="_blank" rel="noopener">Open chat without photo</a><button class="x" aria-label="Close">×</button></form>`;
+   dlg.querySelector('[data-go]').onclick=async()=>{if(!file){location.href=href;return}try{await navigator.share({files:[file],text,title:p.name});dlg.close()}catch(err){if(err.name!=='AbortError')location.href=href}};
+   dlg.showModal()},true)}}
 show(read(),MANY?null:0);
 }

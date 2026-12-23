@@ -37,3 +37,6 @@ window.PRODUCTS=[
 /* Featured on the home page: the business picks these */
 window.FEATURED=['perlite','vermicompost','cocoblock','pottingmix','blackgold','growbags','neemkhali','worms','leca'];
 window.PHONE='7778088115'; window.COUNTRY='91';
+/* Your website address, used to put the product photo and page link into WhatsApp enquiries,
+   e.g. 'https://shreejiroots.netlify.app/'. Leave empty to use the address the site is opened from. */
+window.SITE_URL='';
